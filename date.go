@@ -598,9 +598,24 @@ func parseMonthName(parts []string, monthPos int) (string, error) {
 	return CleanSpace(monthName), nil
 }
 
+// quoteDateWords escapes each of the pipe-separated words so that characters
+// like the "." in "Abt." are matched literally. Otherwise "Abt." would also
+// match "Abt " (the "." matching the space) and the captured keyword would
+// carry a trailing space that no longer matches any of the known words.
+func quoteDateWords(words string) string {
+	parts := strings.Split(words, "|")
+	for i, part := range parts {
+		parts[i] = regexp.QuoteMeta(part)
+	}
+
+	return strings.Join(parts, "|")
+}
+
 var dateRegexp = regexp.MustCompile(
 	fmt.Sprintf(`(?i)^(%s|%s|%s)? ?(\d+ )?(\w+ )?(\d+)$`,
-		DateWordsAbout, DateWordsBefore, DateWordsAfter))
+		quoteDateWords(DateWordsAbout),
+		quoteDateWords(DateWordsBefore),
+		quoteDateWords(DateWordsAfter)))
 
 func parseDateParts(dateString string, isEndOfRange bool) Date {
 	parts := dateRegexp.FindStringSubmatch(dateString)

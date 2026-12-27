@@ -527,6 +527,27 @@ func TestDateNode_String(t *testing.T) {
 	String((*gedcom.DateNode)(nil)).Returns("")
 }
 
+func TestDateNode_String_KeywordsWithoutPeriod(t *testing.T) {
+	tests := map[string]string{
+		"abt 1900":        "Abt. 1900",
+		"ABT 12 Jan 1900": "Abt. 12 Jan 1900",
+		"bef 1900":        "Bef. 1900",
+		"aft 3 Sep 2003":  "Aft. 3 Sep 2003",
+		"cca 1900":        "Abt. 1900",
+		"circa 1900":      "Abt. 1900",
+		"Abt. 1900":       "Abt. 1900",
+		"Bef. Jan 1900":   "Bef. Jan 1900",
+	}
+
+	for input, expected := range tests {
+		t.Run(input, func(t *testing.T) {
+			node := gedcom.NewDateNode(input)
+
+			assert.Equal(t, expected, node.String())
+		})
+	}
+}
+
 func TestDateNode_Years(t *testing.T) {
 	tests := []struct {
 		date     *gedcom.DateNode
