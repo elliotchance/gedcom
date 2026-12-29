@@ -639,6 +639,13 @@ func parseDateParts(dateString string, isEndOfRange bool) Date {
 
 	day := Atoi(parts[dayPos])
 	month := time.Month(months[monthName])
+	if parts[dayPos] == "" && monthName != "" && month == 0 {
+		return Date{
+			IsEndOfRange: isEndOfRange,
+			Constraint:   DateConstraintFromString(parts[constraintPos]),
+			ParseError:   fmt.Errorf("unknown month: %s", monthName),
+		}
+	}
 	year := Atoi(parts[yearPos])
 
 	// Check the date is valid.

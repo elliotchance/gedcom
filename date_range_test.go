@@ -277,3 +277,11 @@ func TestDateRange_IsAfter(t *testing.T) {
 		})
 	}
 }
+
+func TestDateRangeUnknownMonth(t *testing.T) {
+	for _, value := range []string{"Jna 1900", "Bet. Dec 1899 and Jna 1900"} {
+		dr := gedcom.NewDateRangeWithString(value)
+		assert.Error(t, dr.ParseError(), value)
+		assert.False(t, dr.IsValid(), value)
+	}
+}
