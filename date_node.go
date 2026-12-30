@@ -53,13 +53,17 @@ func (node *DateNode) DateRange() (dateRange DateRange) {
 //   Abt. 13 Nov 1983
 //
 func (node *DateNode) String() string {
-	startDate, endDate := node.StartAndEndDates()
+	return node.format(false)
+}
 
+func (node *DateNode) format(uppercaseMonth bool) string {
+	startDate, endDate := node.StartAndEndDates()
+	start := startDate.format(uppercaseMonth)
 	if startDate.Is(endDate) {
-		return startDate.String()
+		return start
 	}
 
-	return fmt.Sprintf("Bet. %s and %s", startDate, endDate)
+	return fmt.Sprintf("Bet. %s and %s", start, endDate.format(uppercaseMonth))
 }
 
 // Years fulfils the Yearer interface and is a convenience for:

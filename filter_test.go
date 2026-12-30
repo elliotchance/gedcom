@@ -577,6 +577,17 @@ func TestNormalizeDateFilter(t *testing.T) {
 2 DATE Bet. 6 MAY 1989 and 7 MAY 1989
 `,
 		},
+		"MixedCaseRange": {
+			root: gedcom.NewDocument().AddIndividual("P1",
+				gedcom.NewBirthNode("",
+					gedcom.NewDateNode("Bet. 6 mArCh 1989 and 7 aPr 1989"),
+				),
+			),
+			expected: `0 @P1@ INDI
+1 BIRT
+2 DATE Bet. 6 MAR 1989 and 7 APR 1989
+`,
+		},
 		"DateWithApproximate": {
 			root: gedcom.NewDocument().AddIndividual("P1",
 				gedcom.NewBirthNode("",
