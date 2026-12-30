@@ -241,7 +241,7 @@ func NormalizeDateFilter() FilterFunction {
 	return func(node Node) (Node, bool) {
 		if dateNode, ok := node.(*DateNode); ok {
 			// Normalize the date by re-formatting it
-			normalized := dateNode.String()
+			normalized := dateNode.format(true)
 			if normalized != dateNode.Value() {
 				newNode := newNode(
 					nil,

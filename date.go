@@ -316,6 +316,10 @@ func (date Date) Time() time.Time {
 //   Bef.
 //
 func (date Date) String() string {
+	return date.format(false)
+}
+
+func (date Date) format(uppercaseMonth bool) string {
 	day := ""
 	if date.Day != 0 {
 		day = strconv.Itoa(date.Day)
@@ -324,6 +328,9 @@ func (date Date) String() string {
 	monthName := ""
 	if date.Month != 0 {
 		monthName = date.Month.String()[:3]
+		if uppercaseMonth {
+			monthName = strings.ToUpper(monthName)
+		}
 	}
 
 	year := ""
