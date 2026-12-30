@@ -33,6 +33,7 @@ import (
 	"fmt"
 	"regexp"
 	"strconv"
+	"sort"
 	"strings"
 	"time"
 )
@@ -59,7 +60,7 @@ const DefaultMaxYearsForSimilarity = float64(3)
 const (
 	DateWordsBetween = "Bet.|bet|between|from"
 	DateWordsAnd     = "and|to|-"
-	DateWordsAbout   = "Abt.|abt|about|c.|ca|ca.|cca|cca.|circa"
+	DateWordsAbout   = "Abt.|abt|about|c.|ca|ca.|cca|cca.|circa|est|est.|estimated|cal|cal.|calculated"
 	DateWordsAfter   = "Aft.|aft|after"
 	DateWordsBefore  = "Bef.|bef|before"
 )
@@ -120,6 +121,10 @@ const (
 //   about
 //   c.
 //   circa
+//   est
+//   est.
+//   cal
+//   cal.
 //
 // Or, the "prefix" can be used to signify unbounded dates with one of the
 // following keywords:
@@ -160,7 +165,13 @@ const (
 //   oct
 //   october
 //   sep
+//   sept
 //   september
+//
+// Any other word in place of the month makes the date invalid, and ParseError
+// will be set. The exceptions are the GEDCOM keywords "from", "to" and "int".
+// When one of these is followed only by a year it is ignored, so "FROM 1900" is
+// the same as "1900".
 //
 // The "year" must be an integer with a value between 0 and 9999 (as to conform
 // to the restrictions of the Go time package). It may be possible to parse
@@ -585,25 +596,39 @@ var months = map[string]time.Month{
 	"oct":       time.October,
 	"october":   time.October,
 	"sep":       time.September,
+	"sept":      time.September,
 	"september": time.September,
 }
+
+// ignoredDateWords are GEDCOM keywords that may appear before a year but do not
+// have a constraint of their own.
+const ignoredDateWords = "from|to|int"
 
 func parseMonthName(parts []string, monthPos int) (string, error) {
 	if len(parts) == 0 {
 		return "", errors.New("cannot parse month")
 	}
 
-	monthName := strings.ToLower(parts[monthPos])
+	monthName := CleanSpace(strings.ToLower(parts[monthPos]))
+	if wordInWords(monthName, ignoredDateWords) {
+		return "", nil
+	}
 
-	return CleanSpace(monthName), nil
+	return monthName, nil
 }
 
 // quoteDateWords escapes each of the pipe-separated words so that characters
 // like the "." in "Abt." are matched literally. Otherwise "Abt." would also
 // match "Abt " (the "." matching the space) and the captured keyword would
 // carry a trailing space that no longer matches any of the known words.
+//
+// Longer words are placed first because the regexp prefers the first word that
+// matches. Otherwise "after 1900" would be read as "aft" and the month "er".
 func quoteDateWords(words string) string {
 	parts := strings.Split(words, "|")
+	sort.SliceStable(parts, func(i, j int) bool {
+		return len(parts[i]) > len(parts[j])
+	})
 	for i, part := range parts {
 		parts[i] = regexp.QuoteMeta(part)
 	}
